@@ -1,6 +1,7 @@
 // /api/orders — buyer: create order (POST) and list own orders (GET).
 import { db } from '@/lib/db';
-import { jsonError, bad, reqString } from '@/lib/validation';
+import { jsonError, bad, reqString, ApiError } from '@/lib/validation';
+import { rateLimitDb } from '@/lib/ratelimit';
 import { getSettings, parseBody, requireBuyer, reqUuid } from '@/lib/guard';
 import { logAudit } from '@/lib/audit';
 
@@ -29,6 +30,9 @@ function whatsappLink(whatsapp_number: string, plan_name: string, price_pkr: num
 export async function POST(req: Request) {
   try {
     const session = await requireBuyer();
+    if (!(await rateLimitDb(`order-create:${session.sub}`, 10, 60 * 60 * 1000))) {
+      throw new ApiError(429, 'Too many orders. Please wait before placing another.');
+    }
     const body = await parseBody(req);
     const planId = reqUuid(reqString(body.plan_id, 'plan_id'), 'plan_id');
 
