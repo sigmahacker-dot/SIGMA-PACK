@@ -41,6 +41,14 @@ const FEATURED: Review[] = [
     featured: true,
     text: "Kaamal methods hn sir Jo apny share kiye Hoye hn",
   },
+  {
+    name: "Haseeb",
+    rating: 5,
+    shot: "/reviews/crop-haseeb.jpg",
+    full: "/reviews/review-haseeb.jpg",
+    featured: true,
+    text: "Bhai review ma Thora Time lag gaya Channel visit kar raha tha mojha visit karna ka baad realize hoya. Mojha bhut pahla ana chaiya tha yaha or Mare Energy waste nhi hoe bilkul sahe jaga Lage ha Much of Knowledge ful things or bhot se premium tricks yane ka paisa bachna ka liya better option apka channel ha",
+  },
 ];
 
 function Stars({ n }: { n: number }) {
@@ -153,7 +161,7 @@ export default function ReviewsSection() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[...FEATURED, ...extra].map((r, i) => (
           <ReviewCard key={r.id ?? `f-${i}`} r={r} />
         ))}
