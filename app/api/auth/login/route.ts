@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
     await logAudit('buyer', row.id, 'buyer_login', email);
 
-    return Response.json({ user: { id: row.id, name: row.name, email: row.email } });
+    return Response.json({ user: { id: row.id, name: row.name, email: row.email }, token });
   } catch (err) {
     return jsonError(err);
   }

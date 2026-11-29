@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
     await logAudit('admin', row.id, 'admin_login', row.username);
 
-    return Response.json({ user: { id: row.id, name: row.username, email: row.email, role: 'admin' } });
+    return Response.json({ user: { id: row.id, name: row.username, email: row.email, role: 'admin' }, token });
   } catch (err) {
     return jsonError(err);
   }
