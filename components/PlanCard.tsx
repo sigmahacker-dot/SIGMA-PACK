@@ -22,7 +22,7 @@ export default function PlanCard({ plan, onChoose, highlight = false, loading = 
           Most Popular
         </span>
       )}
-      <h3 className="text-lg font-bold text-white">{plan.name}</h3>
+      <h3 className="text-lg font-bold text-slate-100">{plan.name}</h3>
       <p className="mt-1 text-sm text-slate-400">
         {plan.months === 1 ? "1 month" : plan.months === 12 ? "12 months (1 year)" : `${plan.months} months`} of
         access
@@ -41,7 +41,7 @@ export default function PlanCard({ plan, onChoose, highlight = false, loading = 
               height="16"
               viewBox="0 0 16 16"
               fill="none"
-              stroke="#FF6A00"
+              stroke="#7C3AED"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"

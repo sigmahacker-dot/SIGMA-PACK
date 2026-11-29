@@ -57,7 +57,7 @@ function SignupForm() {
         <div className="mb-6 flex justify-center">
           <Logo />
         </div>
-        <h1 className="text-center text-2xl font-extrabold text-white">Create your free account</h1>
+        <h1 className="text-center text-2xl font-extrabold text-slate-100">Create your free account</h1>
         <p className="mt-1 text-center text-sm text-slate-400">
           {planParam
             ? "One quick signup, then your plan is ready to choose."

@@ -10,7 +10,7 @@ import type { User } from "./types";
 
 const LINKS = [
   { href: "/", label: "Home" },
-  { href: "/tools", label: "Tools" },
+  { href: "/tools", label: "Tools", badge: "100+" },
   { href: "/plans", label: "Plans" },
 ];
 
@@ -20,6 +20,36 @@ export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === "dark");
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    if (next) {
+      document.documentElement.dataset.theme = "dark";
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    try {
+      localStorage.setItem("sp-theme", next ? "dark" : "light");
+    } catch {
+      /* private mode */
+    }
+  };
+
+  const modeBtn = (
+    <button
+      onClick={toggleTheme}
+      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-[11px] font-bold tracking-wider text-slate-300 transition-colors hover:border-brand/60 hover:text-brand-light"
+      aria-label="Toggle day / night mode"
+    >
+      {dark ? "☀ DAYMODE" : "☾ NIGHTMODE"}
+    </button>
+  );
 
   useEffect(() => {
     let alive = true;
@@ -54,8 +84,8 @@ export default function Navbar() {
   };
 
   const linkCls = (href: string) =>
-    `px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-      pathname === href ? "text-brand bg-brand/10" : "text-slate-300 hover:text-white hover:bg-white/5"
+    `px-3 py-2 text-sm font-medium rounded-full transition-colors ${
+      pathname === href ? "text-brand bg-brand/10" : "text-slate-300 hover:text-slate-100 hover:bg-white/5"
     }`;
 
   return (
@@ -70,12 +100,18 @@ export default function Navbar() {
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className={linkCls(l.href)}>
               {l.label}
+              {"badge" in l && l.badge ? (
+                <span className="ml-1.5 rounded-full bg-brand px-2 py-0.5 align-middle text-[10px] font-bold text-white">
+                  {l.badge}
+                </span>
+              ) : null}
             </Link>
           ))}
         </div>
 
         {/* Desktop auth buttons */}
         <div className="hidden items-center gap-2 md:flex">
+          {modeBtn}
           {checked && user ? (
             <>
               <Link
@@ -86,18 +122,18 @@ export default function Navbar() {
               </Link>
               <button
                 onClick={logout}
-                className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-400 hover:text-white"
+                className="rounded-full px-4 py-2 text-sm font-semibold text-slate-400 hover:text-slate-100"
               >
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link href="/login" className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-200 hover:text-white">
-                Login
+              <Link href="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-slate-200 hover:text-slate-100">
+                Sign in
               </Link>
               <Link href="/signup" className="btn-primary !px-5 !py-2 text-sm">
-                Sign Up Free
+                ✦ Get Started
               </Link>
             </>
           )}
@@ -132,6 +168,7 @@ export default function Navbar() {
               </Link>
             ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-white/10 pt-3">
+              <div className="pb-1">{modeBtn}</div>
               {checked && user ? (
                 <>
                   <Link
@@ -155,10 +192,10 @@ export default function Navbar() {
                     className="rounded-xl border border-white/15 px-4 py-2.5 text-center text-sm font-semibold text-slate-100"
                     onClick={() => setMenuOpen(false)}
                   >
-                    Login
+                    Sign in
                   </Link>
                   <Link href="/signup" className="btn-primary text-sm" onClick={() => setMenuOpen(false)}>
-                    Sign Up Free
+                    ✦ Get Started
                   </Link>
                 </>
               )}

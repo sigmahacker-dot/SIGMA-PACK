@@ -71,7 +71,7 @@ export default function PlansPage() {
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-10">
         <div className="text-center">
-          <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
+          <h1 className="text-3xl font-extrabold text-slate-100 sm:text-4xl">
             Choose Your <span className="text-gradient-orange">Plan</span>
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400">

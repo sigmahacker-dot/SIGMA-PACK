@@ -45,13 +45,13 @@ export default function FaqAccordion() {
               className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
               aria-expanded={isOpen}
             >
-              <span className="text-sm font-bold text-white sm:text-base">{f.q}</span>
+              <span className="text-sm font-bold text-slate-100 sm:text-base">{f.q}</span>
               <svg
                 width="18"
                 height="18"
                 viewBox="0 0 18 18"
                 fill="none"
-                stroke="#FF6A00"
+                stroke="#7C3AED"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}

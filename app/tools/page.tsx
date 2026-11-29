@@ -57,7 +57,7 @@ function ToolsContent() {
   return (
     <div className="min-h-screen bg-navy text-slate-100">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-10">        <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
+      <main className="mx-auto max-w-6xl px-4 py-10">        <h1 className="text-3xl font-extrabold text-slate-100 sm:text-4xl">
           All <span className="text-gradient-orange">Tools</span>
         </h1>
         <p className="mt-2 text-sm text-slate-400">

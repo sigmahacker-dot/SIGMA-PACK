@@ -21,12 +21,12 @@ export default function Logo({ size = 36, showWordmark = true }: LogoProps) {
         fill="none"
         role="img"
         aria-label="Sigma Pack logo"
-        className="shrink-0 drop-shadow-[0_4px_14px_rgba(255,106,0,0.45)]"
+        className="shrink-0 drop-shadow-[0_4px_14px_rgba(124,58,237,0.45)]"
       >
         <defs>
           <linearGradient id={uid} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#FF8C2E" />
-            <stop offset="1" stopColor="#E05A00" />
+            <stop offset="0" stopColor="#8B5CF6" />
+            <stop offset="1" stopColor="#DB2777" />
           </linearGradient>
         </defs>
         <rect width="48" height="48" rx="13" fill={`url(#${uid})`} />
@@ -43,7 +43,7 @@ export default function Logo({ size = 36, showWordmark = true }: LogoProps) {
         <path d="M33 31.5l-2.6 7 6.2-8.2" stroke="#0A1830" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {showWordmark && (
-        <span className="text-xl font-extrabold tracking-tight text-white">
+        <span className="font-display text-xl font-extrabold tracking-tight text-slate-100">
           Sigma{" "}
           <span className="text-gradient-orange">Pack</span>
         </span>

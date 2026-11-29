@@ -46,7 +46,7 @@ function LoginForm() {
         <div className="mb-6 flex justify-center">
           <Logo />
         </div>
-        <h1 className="text-center text-2xl font-extrabold text-white">Welcome back</h1>
+        <h1 className="text-center text-2xl font-extrabold text-slate-100">Welcome back</h1>
         <p className="mt-1 text-center text-sm text-slate-400">Log in to access your tools.</p>
 
         {error && (

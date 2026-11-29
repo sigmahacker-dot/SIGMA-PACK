@@ -21,7 +21,7 @@ export default function ToolCard({ tool, index = 0 }: ToolCardProps) {
           aria-hidden
         />
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-bold text-white transition-colors group-hover:text-brand-light">
+          <h3 className="truncate text-sm font-bold text-slate-100 transition-colors group-hover:text-brand-light">
             {tool.name}
           </h3>
           <span className="mt-1 inline-block rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-semibold text-brand-light ring-1 ring-brand/30">

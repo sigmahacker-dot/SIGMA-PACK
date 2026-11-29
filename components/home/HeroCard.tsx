@@ -32,7 +32,7 @@ export default function HeroCard() {
 
   return (
     <div className="glass card-glow w-full rounded-3xl p-6 sm:p-8">
-      <h2 className="text-lg font-bold text-white">Everything AI. One pack.</h2>
+      <h2 className="text-lg font-bold text-slate-100">Everything AI. One pack.</h2>
       <p className="mt-1 text-sm text-slate-400">Live stats from the Sigma Pack vault:</p>
       <div className="mt-5 grid grid-cols-3 gap-3">
         {items.map((it) => (
@@ -43,7 +43,7 @@ export default function HeroCard() {
         ))}
       </div>
       <div className="mt-6 rounded-2xl border border-brand/30 bg-brand/10 p-4">
-        <p className="text-sm font-semibold text-white">Create your free account</p>
+        <p className="text-sm font-semibold text-slate-100">Create your free account</p>
         <p className="mt-1 text-xs text-slate-400">
           Sign up free, pick a plan, pay with JazzCash or Easypaisa — tools unlocked after verification.
         </p>

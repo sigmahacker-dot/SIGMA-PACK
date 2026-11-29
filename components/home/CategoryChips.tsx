@@ -28,7 +28,7 @@ export default function CategoryChips() {
             >
               {c.letter}
             </span>
-            <span className="text-sm font-semibold text-slate-200 group-hover:text-white">{c.name}</span>
+            <span className="text-sm font-semibold text-slate-200 group-hover:text-slate-100">{c.name}</span>
           </Link>
         ))}
       </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import React from 'react';
 import { api } from '@/components/admin/ui';
+import ThemeDark from '@/components/ThemeDark';
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: '▦' },
@@ -38,11 +39,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   // Login & setup pages get a bare shell (no sidebar).
   if (pathname === '/admin/login' || pathname === '/admin/setup') {
-    return <div className="min-h-screen bg-navy text-slate-100">{children}</div>;
+    return (
+      <div className="min-h-screen bg-navy text-slate-100">
+        <ThemeDark />
+        {children}
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-navy text-slate-100">
+      <ThemeDark />
       {/* Top bar */}
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-white/10 bg-navy-950/90 px-4 backdrop-blur">
         <div className="flex items-center gap-3">

@@ -324,7 +324,7 @@ export default function AdminToolsPage() {
                 type="checkbox"
                 checked={form.active}
                 onChange={(e) => setForm({ ...form, active: e.target.checked })}
-                className="h-4 w-4 accent-[#FF6A00]"
+                className="h-4 w-4 accent-[#7C3AED]"
               />
               Active (visible to buyers)
             </label>
