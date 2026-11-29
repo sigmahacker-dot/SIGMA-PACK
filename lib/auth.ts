@@ -11,7 +11,11 @@ export interface SessionPayload {
   sub: string;
   role: Role;
   name: string;
+  sv?: number;
 }
+
+export const TOKEN_ISSUER = 'sigma-pack-api';
+export const TOKEN_AUDIENCE = 'sigma-pack-web';
 
 function jwtSecret(): Uint8Array {
   const s = process.env.JWT_SECRET;
@@ -30,8 +34,10 @@ export async function verifyPassword(password: string, h: string): Promise<boole
 }
 
 export async function signSession(p: SessionPayload): Promise<string> {
-  return new SignJWT({ role: p.role, name: p.name })
+  return new SignJWT({ role: p.role, name: p.name, sv: p.sv ?? 1 })
     .setProtectedHeader({ alg: 'HS256' })
+    .setIssuer(TOKEN_ISSUER)
+    .setAudience(TOKEN_AUDIENCE)
     .setSubject(p.sub)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_MAX_AGE}s`)
@@ -40,12 +46,17 @@ export async function signSession(p: SessionPayload): Promise<string> {
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, jwtSecret());
+    const { payload } = await jwtVerify(token, jwtSecret(), {
+      algorithms: ['HS256'],
+      issuer: TOKEN_ISSUER,
+      audience: TOKEN_AUDIENCE,
+    });
     if (payload.sub && (payload.role === 'buyer' || payload.role === 'admin')) {
       return {
         sub: String(payload.sub),
         role: payload.role as Role,
         name: String(payload.name ?? ''),
+        sv: typeof payload.sv === 'number' ? payload.sv : 1,
       };
     }
     return null;
@@ -57,18 +68,36 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
 export async function getSession(): Promise<SessionPayload | null> {
   // Bearer token first — the static GitHub Pages panels (login/dashboard/admin)
   // authenticate with the JWT returned by the login endpoints, since cookies
-  // cannot cross from the Pages origin to this API.
+  // cannot cross from the Pages origin to this API. When an Authorization
+  // header is present it decides alone (no silent fallback to the cookie).
   const auth = headers().get('authorization');
+  let session: SessionPayload | null = null;
   if (auth?.startsWith('Bearer ')) {
     const t = auth.slice(7).trim();
-    if (t) {
-      const s = await verifySessionToken(t);
-      if (s) return s;
-    }
+    session = t ? await verifySessionToken(t) : null;
+  } else {
+    const token = cookies().get(SESSION_COOKIE)?.value;
+    session = token ? await verifySessionToken(token) : null;
   }
-  const token = cookies().get(SESSION_COOKIE)?.value;
-  if (!token) return null;
-  return verifySessionToken(token);
+  if (!session) return null;
+  // Session-version check: password changes / admin resets bump the stored
+  // version, which immediately invalidates every previously issued token.
+  try {
+    const { db } = await import('./db');
+    const { ensureSchema2 } = await import('./schema2');
+    const sql = db();
+    await ensureSchema2(sql).catch(() => {});
+    const rows =
+      session.role === 'admin'
+        ? await sql`SELECT session_version FROM admins WHERE id = ${session.sub}`
+        : await sql`SELECT session_version FROM buyers WHERE id = ${session.sub}`;
+    if (!rows.length) return null;
+    const current = (rows[0] as { session_version?: number }).session_version ?? 1;
+    if ((session.sv ?? 1) !== current) return null;
+  } catch {
+    /* a DB hiccup must not log everyone out; the token itself is verified */
+  }
+  return session;
 }
 
 export function sessionCookieOptions() {

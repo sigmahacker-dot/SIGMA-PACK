@@ -18,10 +18,10 @@ export async function POST(req: Request) {
     const ok = await checkCode(email, 'verify', code);
     if (!ok) throw new ApiError(400, 'Invalid or expired code. Please check the code or request a new one.');
     const sql = db();
-    const rows = (await sql`UPDATE buyers SET email_verified = true WHERE email = ${email} RETURNING id, name, email`) as unknown as { id: string; name: string; email: string }[];
+    const rows = (await sql`UPDATE buyers SET email_verified = true WHERE email = ${email} RETURNING id, name, email, session_version`) as unknown as { id: string; name: string; email: string; session_version?: number }[];
     if (!rows.length) throw new ApiError(404, 'Account not found.');
     const user = rows[0];
-    const token = await signSession({ sub: user.id, role: 'buyer', name: user.name });
+    const token = await signSession({ sub: user.id, role: 'buyer', name: user.name, sv: user.session_version ?? 1 });
     cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
     return Response.json({ user: { id: user.id, name: user.name, email: user.email }, token });
   } catch (err) {

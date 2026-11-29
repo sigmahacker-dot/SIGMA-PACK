@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       throw new ApiError(401, 'Current password is incorrect.');
     }
     const password_hash = await hashPassword(next);
-    await sql`UPDATE buyers SET password_hash = ${password_hash} WHERE id = ${session.sub}`;
+    await sql`UPDATE buyers SET password_hash = ${password_hash}, session_version = session_version + 1 WHERE id = ${session.sub}`;
     await logAudit('buyer', session.sub, 'buyer_password_changed');
     return Response.json({ ok: true });
   } catch (err) {

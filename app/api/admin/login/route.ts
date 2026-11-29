@@ -16,19 +16,22 @@ export async function POST(req: Request) {
     }
     const body = await parseBody(req);
     const identifier = reqString(body.identifier, 'identifier', { min: 1, max: 254 });
+    if (!(await rateLimitDb(`admin-login-id:${identifier.toLowerCase()}`, 30, 10 * 60 * 1000))) {
+      throw new ApiError(429, 'Too many attempts. Try again later.');
+    }
     const password = typeof body.password === 'string' ? body.password : '';
     if (password.length === 0) throw new ApiError(401, GENERIC);
 
     const sql = db();
     const rows = await sql`
-      SELECT id, username, email, password_hash FROM admins
+      SELECT id, username, email, password_hash, session_version FROM admins
       WHERE username = ${identifier} OR email = ${identifier.toLowerCase()}`;
     const row = rows[0] as { id: string; username: string; email: string; password_hash: string } | undefined;
     if (!row || !(await verifyPassword(password, row.password_hash))) {
       throw new ApiError(401, GENERIC);
     }
 
-    const token = await signSession({ sub: row.id, role: 'admin', name: row.username });
+    const token = await signSession({ sub: row.id, role: 'admin', name: row.username, sv: (row as { session_version?: number }).session_version ?? 1 });
     cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
     await logAudit('admin', row.id, 'admin_login', row.username);
 

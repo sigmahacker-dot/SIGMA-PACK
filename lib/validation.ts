@@ -34,6 +34,9 @@ export function reqEmail(v: unknown): string {
 export function reqPassword(v: unknown, min = 8): string {
   if (typeof v !== 'string' || v.length < min) throw bad(`password must be at least ${min} characters.`);
   if (v.length > 128) throw bad('password is too long.');
+  // bcrypt only uses the first 72 BYTES — reject longer passwords instead
+  // of silently truncating them (two different passwords could collide).
+  if (new TextEncoder().encode(v).length > 72) throw bad('password is too long (max 72 bytes).');
   return v;
 }
 
@@ -78,7 +81,10 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
 }
 
 export function clientIp(req: Request): string {
+  // Prefer the platform-set header (Vercel overwrites it at the edge, so it
+  // cannot be spoofed by the client); fall back to the standard chain.
   return (
+    req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() ||
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     req.headers.get('x-real-ip') ||
     'unknown'

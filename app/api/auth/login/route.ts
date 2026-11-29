@@ -22,11 +22,14 @@ export async function POST(req: Request) {
     if (!(await rateLimitDb(`login:${clientIp(req)}:${email}`, 10, 10 * 60 * 1000))) {
       throw new ApiError(429, 'Too many attempts. Try again later.');
     }
+    if (!(await rateLimitDb(`login-email:${email}`, 30, 10 * 60 * 1000))) {
+      throw new ApiError(429, 'Too many attempts. Try again later.');
+    }
     const password = typeof body.password === 'string' ? body.password : '';
     if (password.length === 0) throw new ApiError(401, GENERIC);
 
     const sql = db();
-    const rows = await sql`SELECT id, name, email, password_hash, email_verified FROM buyers WHERE email = ${email}`;
+    const rows = await sql`SELECT id, name, email, password_hash, email_verified, session_version FROM buyers WHERE email = ${email}`;
     const row = rows[0] as { id: string; name: string; email: string; password_hash: string } | undefined;
     if (!row || !(await verifyPassword(password, row.password_hash))) {
       throw new ApiError(401, GENERIC);
@@ -38,7 +41,7 @@ export async function POST(req: Request) {
         { status: 403 },
       );
     }
-    const token = await signSession({ sub: row.id, role: 'buyer', name: row.name });
+    const token = await signSession({ sub: row.id, role: 'buyer', name: row.name, sv: (row as { session_version?: number }).session_version ?? 1 });
     cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
     await logAudit('buyer', row.id, 'buyer_login', email);
 

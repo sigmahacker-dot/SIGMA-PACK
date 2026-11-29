@@ -41,7 +41,7 @@ export async function PUT(req: Request) {
     }
     if (body.new_password !== undefined) {
       const password_hash = await hashPassword(reqPassword(body.new_password, 8));
-      await sql`UPDATE admins SET password_hash = ${password_hash} WHERE id = ${session.sub}`;
+      await sql`UPDATE admins SET password_hash = ${password_hash}, session_version = session_version + 1 WHERE id = ${session.sub}`;
       changes.push('password');
     }
     if (changes.length === 0) throw bad('Nothing to update.');

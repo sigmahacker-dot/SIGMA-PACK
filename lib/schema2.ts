@@ -39,6 +39,8 @@ export function ensureSchema2(sql: Sql): Promise<void> {
         expires_at TIMESTAMPTZ NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`;
+      await sql`ALTER TABLE buyers ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1`;
+      await sql`ALTER TABLE admins ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1`;
       await sql`CREATE TABLE IF NOT EXISTS rate_hits (
         id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
         key TEXT NOT NULL,

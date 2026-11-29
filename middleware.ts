@@ -12,7 +12,11 @@ async function sessionFrom(req: NextRequest): Promise<{ role: string } | null> {
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
+    const { payload } = await jwtVerify(token, secret(), {
+      algorithms: ['HS256'],
+      issuer: 'sigma-pack-api',
+      audience: 'sigma-pack-web',
+    });
     if (payload.role === 'admin' || payload.role === 'buyer') {
       return { role: String(payload.role) };
     }
@@ -33,6 +37,19 @@ export async function middleware(req: NextRequest) {
   // CORS for the static GitHub Pages panels (login/dashboard/admin pages call
   // this API cross-origin with Bearer tokens).
   if (pathname.startsWith('/api')) {
+    // CSRF guard: state-changing requests WITHOUT a Bearer token rely on
+    // the cookie — those must come from our own pages or the API host.
+    if (
+      req.method !== 'GET' &&
+      req.method !== 'OPTIONS' &&
+      req.method !== 'HEAD' &&
+      !req.headers.get('authorization')
+    ) {
+      const o = req.headers.get('origin');
+      if (o && !ALLOWED_ORIGINS.includes(o) && o !== `https://${req.headers.get('host')}`) {
+        return new NextResponse(null, { status: 403 });
+      }
+    }
     const reqOrigin = req.headers.get('origin') ?? '';
     if (ALLOWED_ORIGINS.includes(reqOrigin)) {
       const cors = {

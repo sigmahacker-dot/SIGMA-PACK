@@ -27,10 +27,16 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       if (order.status !== 'pending') {
         throw bad('Only pending orders can be activated.');
       }
-      await sql`UPDATE orders
+      // Conditional update: only a still-pending order can be activated,
+      // so two simultaneous admin actions cannot activate it twice.
+      const activated = await sql`UPDATE orders
         SET status = 'active', activated_at = now(), expires_at = now() + (months * INTERVAL '1 month')
             ${payment_note === undefined ? sql`` : sql`, payment_note = ${payment_note}`}
-        WHERE id = ${id}`;
+        WHERE id = ${id} AND status = 'pending'
+        RETURNING id`;
+      if (!activated.length) {
+        throw bad('Only pending orders can be activated.');
+      }
     } else {
       await sql`UPDATE orders
         SET status = ${status}

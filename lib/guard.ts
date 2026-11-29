@@ -30,6 +30,8 @@ export function reqUuid(v: unknown, field = 'id'): string {
 
 /** Parses an optional JSON body. 400 on malformed JSON. */
 export async function parseBody(req: Request): Promise<Record<string, unknown>> {
+  const declared = Number(req.headers.get('content-length') || 0);
+  if (declared > 4_500_000) throw new ApiError(413, 'Request too large.');
   try {
     const b = await req.json();
     if (b === null || typeof b !== 'object' || Array.isArray(b)) {

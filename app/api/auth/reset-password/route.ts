@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     if (!ok) throw new ApiError(400, 'Invalid or expired code. Please check the code or request a new one.');
     const password_hash = await hashPassword(password);
     const sql = db();
-    const rows = (await sql`UPDATE buyers SET password_hash = ${password_hash}, email_verified = true WHERE email = ${email} RETURNING id`) as unknown as { id: string }[];
+    const rows = (await sql`UPDATE buyers SET password_hash = ${password_hash}, email_verified = true, session_version = session_version + 1 WHERE email = ${email} RETURNING id`) as unknown as { id: string }[];
     if (!rows.length) throw new ApiError(404, 'Account not found.');
     await logAudit('buyer', rows[0].id, 'buyer_password_reset', email);
     return Response.json({ ok: true });
