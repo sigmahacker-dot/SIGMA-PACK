@@ -9,22 +9,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ToolCard from "@/components/ToolCard";
+import CatalogCard from "@/components/CatalogCard";
 import { CATALOG, CATALOG_COUNT } from "@/lib/catalog";
-import { letterIcon } from "@/lib/icons";
-import type { Tool } from "@/components/types";
-
-function toTool(name: string, blurb: string, category: string, i: number): Tool {
-  return {
-    id: `${category}-${i}`,
-    name,
-    slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    category,
-    description: blurb,
-    icon_svg: letterIcon(name),
-    url: "",
-  };
-}
 
 function ToolsContent() {
   const searchParams = useSearchParams();
@@ -117,9 +103,9 @@ function ToolsContent() {
                 {cat.items.length} items
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {cat.items.map((it, i) => (
-                <ToolCard key={it.name} tool={toTool(it.name, it.blurb, cat.title, i)} index={i} />
+                <CatalogCard key={it.name} name={it.name} blurb={it.blurb} category={cat.title} domain={it.domain} index={i} />
               ))}
             </div>
           </div>

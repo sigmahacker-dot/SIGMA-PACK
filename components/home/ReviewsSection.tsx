@@ -12,6 +12,7 @@ interface Review {
   rating: number;
   text: string;
   shot?: string;
+  full?: string;
   featured?: boolean;
 }
 
@@ -19,21 +20,24 @@ const FEATURED: Review[] = [
   {
     name: "Shubham Chaudhary",
     rating: 5,
-    shot: "/reviews/review-shubham.jpg",
+    shot: "/reviews/crop-shubham.jpg",
+    full: "/reviews/review-shubham.jpg",
     featured: true,
     text: "Honestly, VIP Channel join karne ka experience kaafi accha raha. Channel mein latest working methods, useful tips & tricks, premium tools, exclusive updates aur bhi kaafi valuable content milta hai. Sabse acchi baat ye hai ki regularly naye-naye methods share kiye jaate hain, jisse kaafi kuch naya seekhne ko milta hai. Totally worth it! Highly recommended.",
   },
   {
     name: "DeStRoyEd",
     rating: 5,
-    shot: "/reviews/review-destroyed.jpg",
+    shot: "/reviews/crop-destroyed.jpg",
+    full: "/reviews/review-destroyed.jpg",
     featured: true,
     text: "Sigma Pack Sir Bhot He acha he mene dekha tu main shock hogia itna ache methods aur Paid cheziain free main de rahi ho",
   },
   {
     name: "Chand Abbas Joiya",
     rating: 5,
-    shot: "/reviews/review-chand.jpg",
+    shot: "/reviews/crop-chand.jpg",
+    full: "/reviews/review-chand.jpg",
     featured: true,
     text: "Kaamal methods hn sir Jo apny share kiye Hoye hn",
   },
@@ -62,14 +66,21 @@ function ReviewCard({ r }: { r: Review }) {
           </span>
         )}
       </div>
+      {r.shot && (
+        <a
+          href={r.full ?? r.shot}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 block overflow-hidden rounded-xl shadow-md ring-1 ring-black/10 transition-transform hover:scale-[1.01]"
+          title="Poora screenshot dekhein"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={r.shot} alt={`${r.name} ka WhatsApp review`} loading="lazy" className="w-full" />
+        </a>
+      )}
       <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-300">{r.text}</p>
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="mt-4">
         <span className="text-sm font-bold text-slate-100">{r.name}</span>
-        {r.shot && (
-          <a href={r.shot} target="_blank" rel="noreferrer" className="text-xs font-semibold text-brand-light hover:underline">
-            Screenshot dekhein
-          </a>
-        )}
       </div>
     </div>
   );
