@@ -22,7 +22,10 @@ async function sessionFrom(req: NextRequest): Promise<{ role: string } | null> {
   }
 }
 
-const PAGES_ORIGIN = 'https://sigmapack4-design.github.io';
+const ALLOWED_ORIGINS = [
+  'https://sigmapack4-design.github.io',
+  'https://sigmapack.gbadventure.vip',
+];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -30,9 +33,10 @@ export async function middleware(req: NextRequest) {
   // CORS for the static GitHub Pages panels (login/dashboard/admin pages call
   // this API cross-origin with Bearer tokens).
   if (pathname.startsWith('/api')) {
-    if (req.headers.get('origin') === PAGES_ORIGIN) {
+    const reqOrigin = req.headers.get('origin') ?? '';
+    if (ALLOWED_ORIGINS.includes(reqOrigin)) {
       const cors = {
-        'Access-Control-Allow-Origin': PAGES_ORIGIN,
+        'Access-Control-Allow-Origin': reqOrigin,
         'Access-Control-Allow-Headers': 'Authorization, Content-Type',
         'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
         Vary: 'Origin',

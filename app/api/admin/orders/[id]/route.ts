@@ -39,6 +39,34 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     }
 
     await logAudit('admin', session.sub, 'order_status_changed', `order ${id} → ${status}`);
+
+    // Notify the buyer (in-app + web push). Never blocks the status change.
+    try {
+      const { notifyBuyer, pushToBuyer } = await import('@/lib/notify');
+      const buyerRows = await sql`SELECT buyer_id FROM orders WHERE id = ${id}`;
+      const buyerId = (buyerRows[0] as { buyer_id: string } | undefined)?.buyer_id;
+      if (buyerId) {
+        const dashUrl = 'https://sigmapack4-design.github.io/sigma-pack/dashboard.html';
+        if (status === 'active') {
+          const title = 'Membership Active!';
+          const text = 'Mubarak ho! Aapki Sigma Pack Lifetime membership active ho gayi hai. Dashboard se Telegram VIP channel join karein.';
+          await notifyBuyer(buyerId, title, text);
+          await pushToBuyer(buyerId, { title, body: text, url: dashUrl });
+        } else if (status === 'cancelled') {
+          const title = 'Order Cancelled';
+          const text = 'Aapka Sigma Pack order cancel kar diya gaya hai. Koi sawal ho to WhatsApp support par rabta karein.';
+          await notifyBuyer(buyerId, title, text);
+          await pushToBuyer(buyerId, { title, body: text, url: dashUrl });
+        } else if (status === 'expired') {
+          const title = 'Membership Expired';
+          const text = 'Aapki Sigma Pack membership expire ho gayi hai. Renew karne ke liye dashboard par order lagayein.';
+          await notifyBuyer(buyerId, title, text);
+          await pushToBuyer(buyerId, { title, body: text, url: dashUrl });
+        }
+      }
+    } catch {
+      /* notification failures must not fail the status change */
+    }
     const updated = await sql`
       SELECT o.id, o.months, o.price_pkr, o.status, o.payment_note, o.created_at,
              o.activated_at, o.expires_at, b.email AS buyer_email, p.name AS plan_name
