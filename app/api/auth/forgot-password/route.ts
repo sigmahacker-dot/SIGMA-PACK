@@ -3,11 +3,12 @@
 import { db } from '@/lib/db';
 import { issueCode } from '@/lib/verify';
 import { parseBody } from '@/lib/guard';
+import { rateLimitDb } from '@/lib/ratelimit';
 import { ApiError, jsonError, reqEmail, rateLimit, clientIp } from '@/lib/validation';
 
 export async function POST(req: Request) {
   try {
-    if (!rateLimit(`forgot:${clientIp(req)}`, 10, 60 * 60 * 1000)) {
+    if (!(await rateLimitDb(`forgot:${clientIp(req)}`, 10, 60 * 60 * 1000))) {
       throw new ApiError(429, 'Too many requests. Try again later.');
     }
     const body = await parseBody(req);

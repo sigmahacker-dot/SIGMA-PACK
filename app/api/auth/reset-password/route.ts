@@ -4,11 +4,12 @@ import { hashPassword } from '@/lib/auth';
 import { checkCode } from '@/lib/verify';
 import { logAudit } from '@/lib/audit';
 import { parseBody } from '@/lib/guard';
+import { rateLimitDb } from '@/lib/ratelimit';
 import { ApiError, jsonError, reqEmail, reqPassword, reqString, rateLimit, clientIp } from '@/lib/validation';
 
 export async function POST(req: Request) {
   try {
-    if (!rateLimit(`reset:${clientIp(req)}`, 20, 60 * 60 * 1000)) {
+    if (!(await rateLimitDb(`reset:${clientIp(req)}`, 20, 60 * 60 * 1000))) {
       throw new ApiError(429, 'Too many attempts. Try again later.');
     }
     const body = await parseBody(req);

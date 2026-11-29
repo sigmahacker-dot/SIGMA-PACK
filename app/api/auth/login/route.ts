@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { verifyPassword, signSession, sessionCookieOptions, SESSION_COOKIE } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { parseBody } from '@/lib/guard';
+import { rateLimitDb } from '@/lib/ratelimit';
 import {
   ApiError,
   jsonError,
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   try {
     const body = await parseBody(req);
     const email = reqEmail(body.email);
-    if (!rateLimit(`login:${clientIp(req)}:${email}`, 10, 10 * 60 * 1000)) {
+    if (!(await rateLimitDb(`login:${clientIp(req)}:${email}`, 10, 10 * 60 * 1000))) {
       throw new ApiError(429, 'Too many attempts. Try again later.');
     }
     const password = typeof body.password === 'string' ? body.password : '';

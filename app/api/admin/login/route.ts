@@ -4,13 +4,14 @@ import { db } from '@/lib/db';
 import { verifyPassword, signSession, sessionCookieOptions, SESSION_COOKIE } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { parseBody } from '@/lib/guard';
+import { rateLimitDb } from '@/lib/ratelimit';
 import { ApiError, jsonError, reqString, rateLimit, clientIp } from '@/lib/validation';
 
 const GENERIC = 'Invalid credentials.';
 
 export async function POST(req: Request) {
   try {
-    if (!rateLimit(`admin-login:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    if (!(await rateLimitDb(`admin-login:${clientIp(req)}`, 10, 10 * 60 * 1000))) {
       throw new ApiError(429, 'Too many attempts. Try again later.');
     }
     const body = await parseBody(req);

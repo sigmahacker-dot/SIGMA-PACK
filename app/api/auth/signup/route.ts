@@ -4,6 +4,7 @@ import { hashPassword } from '@/lib/auth';
 import { issueCode } from '@/lib/verify';
 import { logAudit } from '@/lib/audit';
 import { parseBody } from '@/lib/guard';
+import { rateLimitDb } from '@/lib/ratelimit';
 import {
   ApiError,
   jsonError,
@@ -17,7 +18,7 @@ import {
 
 export async function POST(req: Request) {
   try {
-    if (!rateLimit(`signup:${clientIp(req)}`, 20, 60 * 60 * 1000)) {
+    if (!(await rateLimitDb(`signup:${clientIp(req)}`, 20, 60 * 60 * 1000))) {
       throw new ApiError(429, 'Too many signups. Try again later.');
     }
     const body = await parseBody(req);

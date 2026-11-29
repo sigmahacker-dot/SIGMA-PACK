@@ -39,6 +39,12 @@ export function ensureSchema2(sql: Sql): Promise<void> {
         expires_at TIMESTAMPTZ NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`;
+      await sql`CREATE TABLE IF NOT EXISTS rate_hits (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        key TEXT NOT NULL,
+        ts TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`;
+      await sql`CREATE INDEX IF NOT EXISTS rate_hits_key_ts ON rate_hits (key, ts)`;
       await sql`CREATE TABLE IF NOT EXISTS mail_config (
         id INTEGER PRIMARY KEY,
         mail_user TEXT NOT NULL DEFAULT '',

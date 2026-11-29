@@ -30,7 +30,8 @@ export async function issueCode(
       ? `Welcome to Sigma Pack!\n\nYour email verification code is: ${code}\n\nThis code expires in 10 minutes. If you did not create this account, you can ignore this email.`
       : `You requested a password reset for your Sigma Pack account.\n\nYour reset code is: ${code}\n\nThis code expires in 10 minutes. If you did not request this, ignore this email — your password will not change.`;
   const sent = await sendMail(email, subject, text);
-  return sent ? { sent } : { sent, devCode: code };
+  if (sent) return { sent };
+  return purpose === 'verify' ? { sent, devCode: code } : { sent };
 }
 
 export async function checkCode(email: string, purpose: string, code: string): Promise<boolean> {

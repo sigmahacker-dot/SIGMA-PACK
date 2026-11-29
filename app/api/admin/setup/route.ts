@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { parseBody } from '@/lib/guard';
+import { rateLimitDb } from '@/lib/ratelimit';
 import {
   ApiError,
   jsonError,
@@ -17,7 +18,7 @@ const USERNAME_RE = /^[a-zA-Z0-9_-]{3,30}$/;
 
 export async function POST(req: Request) {
   try {
-    if (!rateLimit(`admin-setup:${clientIp(req)}`, 5, 60 * 60 * 1000)) {
+    if (!(await rateLimitDb(`admin-setup:${clientIp(req)}`, 5, 60 * 60 * 1000))) {
       throw new ApiError(429, 'Too many attempts. Try again later.');
     }
     const sql = db();
