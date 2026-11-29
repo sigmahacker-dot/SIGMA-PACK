@@ -11,6 +11,9 @@ type Settings = {
   jazzcash_number: string;
   easypaisa_number: string;
   support_text: string;
+  sadapay_name: string;
+  sadapay_number: string;
+  telegram_link: string;
 };
 
 const EMPTY_SETTINGS: Settings = {
@@ -19,6 +22,9 @@ const EMPTY_SETTINGS: Settings = {
   jazzcash_number: '',
   easypaisa_number: '',
   support_text: '',
+  sadapay_name: 'Yawar Abbas',
+  sadapay_number: '03555052009',
+  telegram_link: '',
 };
 
 export default function AdminSettingsPage() {
@@ -140,6 +146,30 @@ export default function AdminSettingsPage() {
                 className="input-dark"
                 value={settings.easypaisa_number}
                 onChange={(e) => setSettings({ ...settings, easypaisa_number: e.target.value })}
+              />
+            </Field>
+            <Field label="SadaPay account title">
+              <input
+                className="input-dark"
+                value={settings.sadapay_name}
+                onChange={(e) => setSettings({ ...settings, sadapay_name: e.target.value })}
+                placeholder="e.g. Yawar Abbas"
+              />
+            </Field>
+            <Field label="SadaPay number (main payment method)">
+              <input
+                className="input-dark"
+                value={settings.sadapay_number}
+                onChange={(e) => setSettings({ ...settings, sadapay_number: e.target.value })}
+                placeholder="e.g. 03555052009"
+              />
+            </Field>
+            <Field label="Telegram channel invite link (active members ko dashboard par dikhta hai)">
+              <input
+                className="input-dark"
+                value={settings.telegram_link}
+                onChange={(e) => setSettings({ ...settings, telegram_link: e.target.value })}
+                placeholder="https://t.me/+xxxxxxxxxxxx"
               />
             </Field>
             <Field label="Support text">

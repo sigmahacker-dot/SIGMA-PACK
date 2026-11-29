@@ -1,33 +1,12 @@
-// Stats strip below the hero: tools / buyers / active subscriptions.
-
-"use client";
-
-import { useEffect, useState } from "react";
-import type { SiteStats } from "../types";
+// Stats strip below the hero — the pack's real numbers, as stated by the owner:
+// 1100+ tools & resources, 145+ members, 1M+ data shared, 1 year running.
 
 export default function StatsStrip() {
-  const [stats, setStats] = useState<SiteStats | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const res = await fetch("/api/stats", { cache: "no-store" });
-        if (alive && res.ok) setStats(await res.json());
-      } catch {
-        /* stats api not ready yet */
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
-
   const items = [
-    { value: stats ? `${stats.tools_count}+` : "100+", label: "Premium AI Tools" },
-    { value: stats ? stats.buyers_count.toLocaleString("en-PK") : "—", label: "Happy Buyers" },
-    { value: stats ? stats.active_subs.toLocaleString("en-PK") : "—", label: "Active Subscriptions" },
-    { value: "24/7", label: "WhatsApp Support" },
+    { value: "1100+", label: "Tools & Resources" },
+    { value: "145+", label: "Channel Members" },
+    { value: "1M+", label: "Data Shared" },
+    { value: "1 Year", label: "Running Successfully" },
   ];
 
   return (

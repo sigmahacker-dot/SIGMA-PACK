@@ -12,9 +12,12 @@ export async function GET(req: Request) {
     const status = optString(url.searchParams.get('status'), 'status', 20);
     if (status !== '' && !STATUSES.includes(status)) throw bad('Invalid status filter.');
     const sql = db();
+    const { ensureSchema2 } = await import('@/lib/schema2');
+    await ensureSchema2(sql).catch(() => {});
     const rows = await sql`
       SELECT o.id, o.months, o.price_pkr, o.status, o.payment_note, o.created_at,
-             o.activated_at, o.expires_at,
+             o.activated_at, o.expires_at, o.promo_code, o.discount_pkr,
+             (o.payment_screenshot <> '') AS has_screenshot,
              b.name AS buyer_name, b.email AS buyer_email,
              p.name AS plan_name
       FROM orders o

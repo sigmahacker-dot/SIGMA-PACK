@@ -47,6 +47,9 @@ export interface Order {
   price_pkr: number;
   status: string;
   created_at?: string;
+  promo_code?: string;
+  discount_pkr?: number;
+  has_screenshot?: boolean;
 }
 
 export interface PaymentInfo {
@@ -54,6 +57,8 @@ export interface PaymentInfo {
   easypaisa_number: string;
   whatsapp_number: string;
   whatsapp_link: string;
+  sadapay_name?: string;
+  sadapay_number?: string;
 }
 
 export interface SiteStats {

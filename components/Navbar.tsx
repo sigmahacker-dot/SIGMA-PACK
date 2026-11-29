@@ -10,7 +10,7 @@ import type { User } from "./types";
 
 const LINKS = [
   { href: "/", label: "Home" },
-  { href: "/tools", label: "Tools", badge: "100+" },
+  { href: "/tools", label: "Tools", badge: "1100+" },
   { href: "/plans", label: "Plans" },
 ];
 

@@ -60,8 +60,14 @@ export async function getSettings(
   jazzcash_number: string;
   easypaisa_number: string;
   support_text: string;
+  sadapay_name: string;
+  sadapay_number: string;
+  telegram_link: string;
 }> {
-  const rows = await sql`SELECT site_name, whatsapp_number, jazzcash_number, easypaisa_number, support_text
+  const { ensureSchema2 } = await import('./schema2');
+  await ensureSchema2(sql).catch(() => {});
+  const rows = await sql`SELECT site_name, whatsapp_number, jazzcash_number, easypaisa_number, support_text,
+    sadapay_name, sadapay_number, telegram_link
     FROM settings WHERE id = 1`;
   const r = rows[0] as Record<string, string> | undefined;
   return {
@@ -70,5 +76,8 @@ export async function getSettings(
     jazzcash_number: r?.jazzcash_number ?? '',
     easypaisa_number: r?.easypaisa_number ?? '',
     support_text: r?.support_text ?? '',
+    sadapay_name: r?.sadapay_name ?? 'Yawar Abbas',
+    sadapay_number: r?.sadapay_number ?? '03555052009',
+    telegram_link: r?.telegram_link ?? '',
   };
 }

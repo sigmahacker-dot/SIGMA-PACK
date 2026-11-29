@@ -38,30 +38,28 @@ export default function PlansSection() {
     <section id="plans" className="mx-auto max-w-6xl px-4 py-12">
       <div className="mb-8 text-center">
         <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
-          Simple <span className="text-gradient-orange">Pricing</span>
+          One Pack. <span className="text-gradient-orange">Lifetime Access.</span>
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-slate-400">
-          One subscription. Every tool. Pay with JazzCash or Easypaisa, send the receipt on WhatsApp,
-          and we activate you.
+          Sirf Rs 1,000 one-time — koi monthly fee nahi. SadaPay se pay karein, screenshot upload
+          karein, aur private Telegram channel ki lifetime access payein.
         </p>
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="glass h-80 animate-pulse rounded-2xl" />
-          ))}
+        <div className="mx-auto grid max-w-md grid-cols-1 gap-5">
+          <div className="glass h-80 animate-pulse rounded-2xl" />
         </div>
       ) : plans.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className={plans.length === 1 ? "mx-auto grid max-w-md grid-cols-1 gap-5" : "grid grid-cols-1 gap-5 md:grid-cols-3"}>
             {plans.map((p, i) => (
-              <PlanCard key={p.id} plan={p} highlight={i === 1 && plans.length > 2} onChoose={() => router.push("/plans")} loading={false} />
+              <PlanCard key={p.id} plan={p} highlight={plans.length === 1 || (i === 1 && plans.length > 2)} onChoose={() => router.push("/plans")} loading={false} />
             ))}
           </div>
           <div className="mt-8 text-center">
             <Link href="/plans" className="btn-primary">
-              View All Plans
+              Get Lifetime Access
             </Link>
           </div>
         </>

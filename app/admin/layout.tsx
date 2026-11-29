@@ -9,6 +9,8 @@ import ThemeDark from '@/components/ThemeDark';
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: '▦' },
   { href: '/admin/orders', label: 'Orders', icon: '🧾' },
+  { href: '/admin/promos', label: 'Promo Codes', icon: '🏷️' },
+  { href: '/admin/reviews', label: 'Reviews', icon: '⭐' },
   { href: '/admin/buyers', label: 'Buyers', icon: '👥' },
   { href: '/admin/tools', label: 'Tools', icon: '🛠️' },
   { href: '/admin/plans', label: 'Plans', icon: '💳' },

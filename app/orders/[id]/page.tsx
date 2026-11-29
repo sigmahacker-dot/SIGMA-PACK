@@ -1,8 +1,8 @@
-// Order page: summary + payment instructions (JazzCash / Easypaisa) + WhatsApp button.
+// Order page: summary + SadaPay payment details + screenshot upload + WhatsApp fallback.
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -10,17 +10,20 @@ import Footer from "@/components/Footer";
 import type { Order, PaymentInfo } from "@/components/types";
 import { copyText, formatRs } from "@/components/types";
 
-function PayNumber({ label, number, copied, onCopy }: { label: string; number: string; copied: boolean; onCopy: () => void }) {
+function PayNumber({ label, name, number, copied, onCopy }: { label: string; name?: string; number: string; copied: boolean; onCopy: () => void }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
       <div className="mt-2 flex items-center justify-between gap-3">
-        <p className="font-mono text-lg font-bold text-white">{number}</p>
+        <div>
+          <p className="font-mono text-lg font-bold text-white">{number}</p>
+          {name && <p className="text-xs text-slate-400">Account title: {name}</p>}
+        </div>
         <button
           onClick={onCopy}
           className="shrink-0 rounded-xl border border-brand/50 px-3 py-1.5 text-xs font-bold text-brand-light hover:bg-brand/10"
         >
-          {copied ? "Copied ✓" : "Copy"}
+          {copied ? "Copied" : "Copy"}
         </button>
       </div>
     </div>
@@ -38,6 +41,13 @@ export default function OrderPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
+
+  const [shotPreview, setShotPreview] = useState("");
+  const [shotData, setShotData] = useState("");
+  const [shotUploaded, setShotUploaded] = useState(false);
+  const [shotBusy, setShotBusy] = useState(false);
+  const [shotMsg, setShotMsg] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -58,6 +68,7 @@ export default function OrderPage() {
           setOrder(data.order ?? null);
           setPlanName(data.plan_name ?? data.order?.plan_name ?? "");
           setPayment(data.payment ?? null);
+          if (data.order?.has_screenshot) setShotUploaded(true);
         }
       } catch {
         if (alive) setError("Something went wrong while loading your order.");
@@ -76,15 +87,62 @@ export default function OrderPage() {
     if (ok) setTimeout(() => setCopied(""), 2000);
   };
 
+  const onPickShot = (f: File | undefined) => {
+    setShotMsg("");
+    if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      setShotMsg("Sirf image file select karein.");
+      return;
+    }
+    if (f.size > 2_600_000) {
+      setShotMsg("Image 2.5 MB se bari hai — chhoti screenshot select karein.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = String(reader.result ?? "");
+      setShotPreview(url);
+      setShotData(url);
+    };
+    reader.readAsDataURL(f);
+  };
+
+  const uploadShot = async () => {
+    if (!shotData) return;
+    setShotBusy(true);
+    setShotMsg("");
+    try {
+      const res = await fetch(`/api/orders/${orderId}/screenshot`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: shotData }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setShotMsg(data.error ?? "Upload nahi ho saka — dobara try karein.");
+        return;
+      }
+      setShotUploaded(true);
+      setShotMsg("Screenshot mil gaya hai. Team verify karke access activate kar degi.");
+    } catch {
+      setShotMsg("Connection ka masla hai — dobara try karein.");
+    } finally {
+      setShotBusy(false);
+    }
+  };
+
   const waText = order
-    ? `Assalam o Alaikum! Maine Sigma Pack ka plan buy kiya hai.\nPlan: ${planName}\nAmount: ${formatRs(order.price_pkr)}\nOrder: ${orderId}\nPayment screenshot attach kar raha hoon. Please activate kar dein.`
+    ? `Assalam o Alaikum! Maine Sigma Pack buy kiya hai.\nPlan: ${planName}\nAmount: ${formatRs(order.price_pkr)}\nOrder: ${orderId}\nPayment screenshot attach kar raha hoon. Please activate kar dein.`
     : "";
+
+  const discount = order?.discount_pkr ?? 0;
+  const listPrice = (order?.price_pkr ?? 0) + discount;
 
   return (
     <div className="min-h-screen bg-navy text-slate-100">
       <Navbar />
       <main className="mx-auto max-w-2xl px-4 py-10">
-        <h1 className="text-3xl font-extrabold text-white">
+        <h1 className="font-display text-3xl font-extrabold text-slate-100">
           Complete Your <span className="text-gradient-orange">Payment</span>
         </h1>
 
@@ -102,20 +160,32 @@ export default function OrderPage() {
             <div className="mt-6 space-y-5">
               {/* Order summary */}
               <div className="glass card-glow rounded-3xl p-6">
-                <h2 className="text-lg font-bold text-white">Order Summary</h2>
+                <h2 className="text-lg font-bold text-slate-100">Order Summary</h2>
                 <div className="mt-4 space-y-2.5 text-sm">
                   <div className="flex justify-between">
                     <span className="text-slate-400">Order ID</span>
                     <span className="font-mono text-xs text-slate-200">{String(order.id)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Plan</span>
-                    <span className="font-semibold text-white">{planName}</span>
+                    <span className="text-slate-400">Product</span>
+                    <span className="font-semibold text-slate-100">{planName}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Duration</span>
-                    <span className="text-white">{order.months === 1 ? "1 month" : `${order.months} months`}</span>
+                    <span className="text-slate-400">Access</span>
+                    <span className="text-slate-100">{order.months >= 600 ? "Lifetime" : order.months === 1 ? "1 month" : `${order.months} months`}</span>
                   </div>
+                  {discount > 0 && (
+                    <>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Price</span>
+                        <span className="text-slate-300">{formatRs(listPrice)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Promo {order.promo_code ? `(${order.promo_code})` : ""}</span>
+                        <span className="font-semibold text-emerald-500">− {formatRs(discount)}</span>
+                      </div>
+                    </>
+                  )}
                   <div className="flex justify-between border-t border-white/10 pt-2.5">
                     <span className="text-slate-400">Amount to pay</span>
                     <span className="text-lg font-extrabold text-gradient-orange">{formatRs(order.price_pkr)}</span>
@@ -126,24 +196,78 @@ export default function OrderPage() {
               {/* Payment box */}
               {payment && (
                 <div className="glass card-glow rounded-3xl p-6">
-                  <h2 className="text-lg font-bold text-white">Pay to any of these numbers</h2>
+                  <h2 className="text-lg font-bold text-slate-100">SadaPay par payment bhejein</h2>
                   <p className="mt-1 text-sm text-slate-400">
-                    Send exactly <span className="font-bold text-white">{formatRs(order.price_pkr)}</span> via
-                    JazzCash or Easypaisa.
+                    Exactly <span className="font-bold text-slate-100">{formatRs(order.price_pkr)}</span> is
+                    SadaPay account par bhejein:
                   </p>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-4">
                     <PayNumber
-                      label="JazzCash"
-                      number={payment.jazzcash_number}
-                      copied={copied === "JazzCash"}
-                      onCopy={() => copyNumber("JazzCash", payment.jazzcash_number)}
+                      label="SadaPay"
+                      name={payment.sadapay_name ?? "Yawar Abbas"}
+                      number={payment.sadapay_number ?? "03555052009"}
+                      copied={copied === "SadaPay"}
+                      onCopy={() => copyNumber("SadaPay", payment.sadapay_number ?? "03555052009")}
                     />
-                    <PayNumber
-                      label="Easypaisa"
-                      number={payment.easypaisa_number}
-                      copied={copied === "Easypaisa"}
-                      onCopy={() => copyNumber("Easypaisa", payment.easypaisa_number)}
+                  </div>
+                  {(payment.jazzcash_number || payment.easypaisa_number) && (
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      {payment.jazzcash_number && (
+                        <PayNumber
+                          label="JazzCash (alternative)"
+                          number={payment.jazzcash_number}
+                          copied={copied === "JazzCash"}
+                          onCopy={() => copyNumber("JazzCash", payment.jazzcash_number)}
+                        />
+                      )}
+                      {payment.easypaisa_number && (
+                        <PayNumber
+                          label="Easypaisa (alternative)"
+                          number={payment.easypaisa_number}
+                          copied={copied === "Easypaisa"}
+                          onCopy={() => copyNumber("Easypaisa", payment.easypaisa_number)}
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {/* Screenshot upload */}
+                  <div className="mt-6 rounded-2xl border border-brand/30 bg-brand/10 p-4">
+                    <h3 className="text-sm font-bold text-slate-100">Payment ka screenshot upload karein</h3>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Payment ke baad screenshot yahin upload kar dein — team verify karke aapki access
+                      activate kar degi.
+                    </p>
+                    {shotUploaded && !shotPreview && (
+                      <p className="mt-3 rounded-xl bg-emerald-500/15 px-3 py-2 text-sm font-semibold text-emerald-500 ring-1 ring-emerald-500/30">
+                        Screenshot mil gaya hai — verification pending hai.
+                      </p>
+                    )}
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => onPickShot(e.target.files?.[0])}
                     />
+                    {shotPreview && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={shotPreview} alt="Payment screenshot preview" className="mt-3 max-h-64 w-auto rounded-xl border border-white/10" />
+                    )}
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        onClick={() => fileRef.current?.click()}
+                        className="rounded-xl border border-brand/50 px-4 py-2 text-sm font-bold text-brand-light hover:bg-brand/10"
+                      >
+                        {shotPreview || shotUploaded ? "Screenshot badlein" : "Screenshot select karein"}
+                      </button>
+                      {shotData && (
+                        <button onClick={uploadShot} disabled={shotBusy} className="btn-primary px-4 py-2 text-sm disabled:opacity-60">
+                          {shotBusy ? "Upload ho raha hai…" : "Upload karein"}
+                        </button>
+                      )}
+                    </div>
+                    {shotMsg && <p className="mt-2 text-sm text-brand-light">{shotMsg}</p>}
                   </div>
 
                   <a
@@ -152,7 +276,6 @@ export default function OrderPage() {
                     rel="noopener noreferrer"
                     className="btn-primary mt-5 w-full !bg-none !bg-green-600 hover:!bg-green-700 !shadow-[0_8px_24px_rgba(34,197,94,0.35)]"
                     onClick={(e) => {
-                      // Prefer our own prefilled message when the API link lacks one
                       if (payment.whatsapp_link && !payment.whatsapp_link.includes("text=") && waText) {
                         e.preventDefault();
                         const num = payment.whatsapp_number.replace(/\D/g, "");
@@ -160,22 +283,15 @@ export default function OrderPage() {
                       }
                     }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.3 1.4z" />
-                    </svg>
-                    Send Screenshot on WhatsApp
+                    Ya WhatsApp par screenshot bhejein
                   </a>
-                  <p className="mt-3 text-center text-xs text-slate-500">
-                    Apni payment ka screenshot WhatsApp par bhejein — team verify karke aapka subscription
-                    activate kar degi.
-                  </p>
                 </div>
               )}
 
               {/* Status note */}
               <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-                ⏳ Your subscription activates after our team verifies your payment. This usually takes
-                a few hours — check your dashboard later for updates.
+                Aapki access team ki verification ke baad activate hogi — aam tor par chand ghanton mein
+                ho jati hai. Activation ke baad Telegram channel ka link aapke dashboard par nazar aayega.
               </div>
 
               <div className="text-center">

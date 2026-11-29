@@ -35,8 +35,8 @@ export default function Footer() {
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-            Sigma Pack bundles 100+ premium AI tools — video, design, writing, audio, marketing and
-            more — into one simple subscription. Create anything, faster and cheaper.
+            Sigma Pack — 1100+ tools &amp; resources ek hi private Telegram channel mein. AI tools,
+            courses, premium apps aur methods — sirf Rs 1,000 one-time, lifetime access.
           </p>
           {whatsapp && (
             <a

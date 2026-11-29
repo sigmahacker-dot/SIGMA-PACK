@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: 'Sigma Pack — 100+ Premium AI Tools, One Subscription',
+  title: 'Sigma Pack — 1100+ Tools & Resources, Lifetime Access Rs 1,000',
   description:
-    'Sigma Pack gives you access to 100+ premium AI tools — video, design, writing, audio, marketing and more — in one simple subscription.',
+    'Sigma Pack: 1100+ AI tools, courses, premium apps aur methods ek hi private Telegram channel mein. One-time Rs 1,000 — lifetime access, daily updates.',
 };
 
 // Runs before first paint: restores the saved Day/Night choice (default Day).

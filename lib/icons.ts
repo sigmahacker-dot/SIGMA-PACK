@@ -1,7 +1,7 @@
 // Original letter-mark icon generator — colored rounded square + initials.
 // Never copy real product logos; every tool gets one of these.
 const PALETTE = [
-  ['#FF6A00', '#0A1830'], // orange on navy
+  ['#7C3AED', '#FFFFFF'], // violet on white (brand)
   ['#2563EB', '#FFFFFF'],
   ['#7C3AED', '#FFFFFF'],
   ['#059669', '#FFFFFF'],

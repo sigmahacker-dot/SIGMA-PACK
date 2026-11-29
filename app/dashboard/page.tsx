@@ -41,6 +41,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [telegramLink, setTelegramLink] = useState("");
   const [history, setHistory] = useState<Order[]>([]);
   const [myTools, setMyTools] = useState<Tool[] | null>(null);
   const [toolsForbidden, setToolsForbidden] = useState(false);
@@ -87,6 +88,7 @@ export default function DashboardPage() {
           const data = await res.json();
           if (alive) {
             setSubscription(data.subscription ?? null);
+            setTelegramLink(data.telegram_link ?? "");
             setHistory(data.history ?? []);
           }
         }
@@ -217,7 +219,7 @@ export default function DashboardPage() {
                         <p className="text-xl font-extrabold text-white">{subscription.plan_name}</p>
                         <p className="mt-0.5 text-sm text-slate-400">
                           {formatRs(subscription.price_pkr)} ·{" "}
-                          {subscription.months === 1 ? "1 month" : `${subscription.months} months`}
+                          {subscription.months >= 600 ? "Lifetime" : subscription.months === 1 ? "1 month" : `${subscription.months} months`}
                         </p>
                       </div>
                       <span
@@ -231,12 +233,14 @@ export default function DashboardPage() {
                     <div className="mt-5 grid grid-cols-2 gap-3">
                       <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
                         <p className="text-xs text-slate-500">Expires on</p>
-                        <p className="mt-0.5 text-sm font-bold text-white">{fmtDate(subscription.expires_at)}</p>
+                        <p className="mt-0.5 text-sm font-bold text-white">
+                          {subscription.months >= 600 ? "Kabhi nahi — Lifetime" : fmtDate(subscription.expires_at)}
+                        </p>
                       </div>
                       <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
                         <p className="text-xs text-slate-500">Days left</p>
                         <p className="mt-0.5 text-sm font-bold text-brand-light">
-                          {daysLeft(subscription.expires_at)}
+                          {subscription.months >= 600 ? "Unlimited" : daysLeft(subscription.expires_at)}
                         </p>
                       </div>
                     </div>
@@ -244,10 +248,10 @@ export default function DashboardPage() {
                 ) : (
                   <div className="mt-4">
                     <p className="text-sm text-slate-400">
-                      No active subscription yet. Pick a plan to unlock all 100+ tools.
+                      No active access yet. Lifetime Access lein — 1100+ tools &amp; resources unlock karein.
                     </p>
                     <Link href="/plans" className="btn-primary mt-4 inline-flex">
-                      Browse Plans
+                      Get Lifetime Access
                     </Link>
                   </div>
                 )}
@@ -278,6 +282,30 @@ export default function DashboardPage() {
                 )}
               </div>
             </div>
+
+            {/* Telegram channel access — the product itself */}
+            {subscription && (
+              <section className="cta-band mt-8 rounded-3xl p-6 sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-display text-xl font-extrabold text-white">Aapka Private Telegram Channel</h2>
+                    <p className="mt-1 max-w-lg text-sm text-white/75">
+                      Sigma Pack ke tamam 1100+ tools, courses aur resources isi channel mein hain.
+                      Button dabayein aur join kar lein — lifetime access.
+                    </p>
+                  </div>
+                  {telegramLink ? (
+                    <a href={telegramLink} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0">
+                      Join Telegram Channel
+                    </a>
+                  ) : (
+                    <p className="max-w-xs text-sm text-white/80">
+                      Channel link jald yahan nazar aayega — ya WhatsApp support se mangwa lein.
+                    </p>
+                  )}
+                </div>
+              </section>
+            )}
 
             {/* My Tools */}
             <section className="mt-10">

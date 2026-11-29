@@ -22,9 +22,18 @@ export async function GET() {
       WHERE o.buyer_id = ${session.sub}
       ORDER BY o.created_at DESC`;
 
+    // The private Telegram channel link is revealed only to active members.
+    let telegram_link = '';
+    if (activeRows[0]) {
+      const { getSettings } = await import('@/lib/guard');
+      const s = await getSettings(sql).catch(() => null);
+      telegram_link = s?.telegram_link ?? '';
+    }
+
     return Response.json({
       subscription: activeRows[0] ?? null,
       history: historyRows,
+      telegram_link,
     });
   } catch (err) {
     return jsonError(err);

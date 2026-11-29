@@ -7,27 +7,27 @@ import { useState } from "react";
 const FAQS = [
   {
     q: "What is Sigma Pack?",
-    a: "Sigma Pack is a subscription bundle that gives you access to 100+ premium AI tools — video editors, image generators, writing assistants, chatbots, voice tools, marketing utilities and more — all under one plan. Instead of paying for each tool separately, you pay once and get everything.",
+    a: "Sigma Pack ek private Telegram VIP channel hai jisme 1100+ tools aur resources milte hain — AI tools aur subscriptions, courses, premium apps, social media bundles aur working methods. Ek saal se chal raha hai, 145+ members hain aur ab tak 1M+ data share ho chuka hai. Ye sab educational purposes ke liye hai.",
   },
   {
-    q: "How do I pay for a plan?",
-    a: "After choosing a plan, you pay with JazzCash or Easypaisa to the numbers shown on the order page. Then send the payment screenshot on our WhatsApp. Our team verifies it and activates your subscription — usually the same day.",
+    q: "Price kya hai — monthly hai ya one-time?",
+    a: "Sirf Rs 1,000 one-time. Koi monthly fee nahi — ek dafa pay karein aur lifetime access lein. Channel mein roz naye updates aate rehte hain, wo bhi isi mein shamil hain.",
   },
   {
-    q: "How do I get the tool logins?",
-    a: "Once your subscription is active, open your Dashboard and go to “My Tools”. Every tool that includes login details has a “Reveal login” button — tap it to see the username and password. Keep those credentials private.",
+    q: "Payment kaise karni hai?",
+    a: "Order page par SadaPay account diya hota hai (Yawar Abbas — 03555052009). Rs 1,000 us par bhejein, phir payment ka screenshot website par hi upload kar dein (ya WhatsApp par bhej dein). Hamari team verify karke aapki access activate kar deti hai — aam tor par usi din.",
   },
   {
-    q: "Can I cancel my subscription?",
-    a: "Subscriptions run for the full plan duration you bought (1 month, 6 months or 1 year) and access simply ends when it expires — there is nothing to cancel. If you paid for a plan by mistake before activation, message us on WhatsApp and we will sort it out.",
+    q: "Payment ke baad access kaise milega?",
+    a: "Verification ke baad aapke Dashboard par private Telegram channel ka invite link nazar aayega. Us par tap karke channel join kar lein — tamam tools, courses aur bundles wahi milenge.",
   },
   {
-    q: "Is this official access from the tool companies?",
-    a: "Honestly: no. Sigma Pack is a shared bundle service, not an official reseller of these tools. You get working access to each tool through shared accounts we maintain, at a fraction of the official prices. Some tools may have usage limits during peak hours.",
+    q: "Promo code kahan lagta hai?",
+    a: "Plans page par promo code wala box hai. Code enter karke order banayein — discount khud apply ho jayega aur final price order page par nazar aayegi.",
   },
   {
-    q: "What if a tool stops working?",
-    a: "It happens rarely, but shared logins can get reset or throttled. Just message us on WhatsApp and we replace the credentials or swap the tool. Your subscription stays active while we fix it.",
+    q: "Koi masla ho to support kaise milega?",
+    a: "WhatsApp par message karein — hamari team aapki madad karegi. Agar koi method ya link kaam na kare to channel mein update ya replacement share kar diya jata hai.",
   },
 ];
 
