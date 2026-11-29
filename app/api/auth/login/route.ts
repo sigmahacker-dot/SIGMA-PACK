@@ -25,12 +25,18 @@ export async function POST(req: Request) {
     if (password.length === 0) throw new ApiError(401, GENERIC);
 
     const sql = db();
-    const rows = await sql`SELECT id, name, email, password_hash FROM buyers WHERE email = ${email}`;
+    const rows = await sql`SELECT id, name, email, password_hash, email_verified FROM buyers WHERE email = ${email}`;
     const row = rows[0] as { id: string; name: string; email: string; password_hash: string } | undefined;
     if (!row || !(await verifyPassword(password, row.password_hash))) {
       throw new ApiError(401, GENERIC);
     }
 
+    if (!(row as { email_verified?: boolean }).email_verified) {
+      return Response.json(
+        { error: 'Please verify your email first.', code: 'EMAIL_NOT_VERIFIED', email },
+        { status: 403 },
+      );
+    }
     const token = await signSession({ sub: row.id, role: 'buyer', name: row.name });
     cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
     await logAudit('buyer', row.id, 'buyer_login', email);

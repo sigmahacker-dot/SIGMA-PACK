@@ -1,7 +1,7 @@
 // POST /api/auth/signup — buyer registration.
-import { cookies } from 'next/headers';
 import { db } from '@/lib/db';
-import { hashPassword, signSession, sessionCookieOptions, SESSION_COOKIE } from '@/lib/auth';
+import { hashPassword } from '@/lib/auth';
+import { issueCode } from '@/lib/verify';
 import { logAudit } from '@/lib/audit';
 import { parseBody } from '@/lib/guard';
 import {
@@ -34,16 +34,23 @@ export async function POST(req: Request) {
 
     const password_hash = await hashPassword(password);
     const rows = await sql`
-      INSERT INTO buyers (name, email, phone, password_hash)
-      VALUES (${name}, ${email}, ${phone === '' ? null : phone}, ${password_hash})
+      INSERT INTO buyers (name, email, phone, password_hash, email_verified)
+      VALUES (${name}, ${email}, ${phone === '' ? null : phone}, ${password_hash}, false)
       RETURNING id, name, email`;
 
     const user = rows[0] as { id: string; name: string; email: string };
-    const token = await signSession({ sub: user.id, role: 'buyer', name: user.name });
-    cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
     await logAudit('buyer', user.id, 'buyer_signup', email);
+    const issued = await issueCode(email, 'verify');
 
-    return Response.json({ user: { id: user.id, name: user.name, email: user.email } }, { status: 201 });
+    return Response.json(
+      {
+        user: { id: user.id, name: user.name, email: user.email },
+        verification_required: true,
+        mail_sent: issued.sent,
+        ...(issued.devCode ? { devCode: issued.devCode } : {}),
+      },
+      { status: 201 },
+    );
   } catch (err) {
     return jsonError(err);
   }
