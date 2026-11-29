@@ -29,7 +29,7 @@ export const CATALOG: CatalogCategory[] = [
       { name: 'Avira VPN', blurb: 'VPN method for secure browsing.', domain: 'avira.com' },
       { name: 'Surfshark VPN', blurb: 'VPN method for unlimited devices.', domain: 'surfshark.com' },
       { name: 'Beautiful.ai', blurb: 'Guide to create professional presentations with AI.', domain: 'beautiful.ai' },
-      { name: 'Dashlane', blurb: 'Method to unlock the password manager's premium features.', domain: 'dashlane.com' },
+      { name: 'Dashlane', blurb: 'Method to unlock the premium features of the password manager.', domain: 'dashlane.com' },
       { name: 'Consensus.app', blurb: 'Get AI answers from research papers.', domain: 'consensus.app' },
       { name: 'TradingView Learning', blurb: 'Complete course to learn charts and trading.', domain: 'tradingview.com' },
       { name: 'Perplexity AI Guide', blurb: 'Use the AI search engine like a pro.', domain: 'perplexity.ai' },
@@ -69,7 +69,7 @@ export const CATALOG: CatalogCategory[] = [
       { name: 'WA-Sender Marketing Software', blurb: 'Sender software for WhatsApp marketing.', domain: 'whatsapp.com' },
       { name: 'YouTube Watchtime Software', blurb: 'Software to manage watch time.', domain: 'youtube.com' },
       { name: 'IDM Lifetime Access', blurb: 'Internet Download Manager lifetime method.', domain: 'internetdownloadmanager.com' },
-      { name: 'CamScanner Pro', blurb: 'Guide to the scanner app's premium features.', domain: 'camscanner.com' },
+      { name: 'CamScanner Pro', blurb: 'Guide to the premium features of the scanner app.', domain: 'camscanner.com' },
     ],
   },
   {
