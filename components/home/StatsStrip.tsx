@@ -10,7 +10,7 @@ export default function StatsStrip() {
   ];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10">
+    <section className="reveal mx-auto max-w-6xl px-4 py-10">
       <div className="glass grid grid-cols-2 gap-4 rounded-3xl p-6 sm:grid-cols-4 sm:p-8">
         {items.map((it) => (
           <div key={it.label} className="text-center">

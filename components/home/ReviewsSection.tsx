@@ -128,7 +128,7 @@ export default function ReviewsSection() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12">
+    <section className="reveal mx-auto max-w-6xl px-4 py-12">
       <div className="mb-8 text-center">
         <span className="inline-block rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-light">
           Member Reviews

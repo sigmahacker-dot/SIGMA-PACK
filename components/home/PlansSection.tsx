@@ -35,7 +35,7 @@ export default function PlansSection() {
   }, []);
 
   return (
-    <section id="plans" className="mx-auto max-w-6xl px-4 py-12">
+    <section id="plans" className="reveal mx-auto max-w-6xl px-4 py-12">
       <div className="mb-8 text-center">
         <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
           One Pack. <span className="text-gradient-orange">Lifetime Access.</span>
