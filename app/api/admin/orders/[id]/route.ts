@@ -49,17 +49,17 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         const dashUrl = 'https://sigmapack4-design.github.io/sigma-pack/dashboard.html';
         if (status === 'active') {
           const title = 'Membership Active!';
-          const text = 'Mubarak ho! Aapki Sigma Pack Lifetime membership active ho gayi hai. Dashboard se Telegram VIP channel join karein.';
+          const text = 'Congratulations! Your Sigma Pack Lifetime membership is now active. Join the Telegram VIP channel from your dashboard.';
           await notifyBuyer(buyerId, title, text);
           await pushToBuyer(buyerId, { title, body: text, url: dashUrl });
         } else if (status === 'cancelled') {
           const title = 'Order Cancelled';
-          const text = 'Aapka Sigma Pack order cancel kar diya gaya hai. Koi sawal ho to WhatsApp support par rabta karein.';
+          const text = 'Your Sigma Pack order has been cancelled. If you have any questions, contact support on WhatsApp.';
           await notifyBuyer(buyerId, title, text);
           await pushToBuyer(buyerId, { title, body: text, url: dashUrl });
         } else if (status === 'expired') {
           const title = 'Membership Expired';
-          const text = 'Aapki Sigma Pack membership expire ho gayi hai. Renew karne ke liye dashboard par order lagayein.';
+          const text = 'Your Sigma Pack membership has expired. Place a new order from your dashboard to renew.';
           await notifyBuyer(buyerId, title, text);
           await pushToBuyer(buyerId, { title, body: text, url: dashUrl });
         }

@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     const body = await parseBody(req);
     const name = reqString(body.name, 'name', { min: 2, max: 120 });
     const email = reqString(body.email, 'email', { min: 5, max: 200 }).toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Valid email likhein.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Please enter a valid email.');
     const phone = body.phone === undefined ? '' : optString(body.phone, 'phone', 30);
     const password = reqPassword(body.password, 8);
 

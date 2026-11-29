@@ -33,7 +33,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     if (body.phone !== undefined) updates.push({ col: 'phone', val: optString(body.phone, 'phone', 30) });
     if (body.email !== undefined) {
       const email = optString(body.email, 'email', 200).toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Valid email likhein.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Please enter a valid email.');
       updates.push({ col: 'email', val: email });
     }
     if (updates.length === 0) throw bad('Nothing to update.');
