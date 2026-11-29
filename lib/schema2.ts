@@ -14,6 +14,9 @@ export function ensureSchema2(sql: Sql): Promise<void> {
       await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS sadapay_name TEXT NOT NULL DEFAULT 'Yawar Abbas'`;
       await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS sadapay_number TEXT NOT NULL DEFAULT '03555052009'`;
       await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS telegram_link TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS banner_on TEXT NOT NULL DEFAULT 'true'`;
+      await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS banner_text TEXT NOT NULL DEFAULT ''`;
+      await sql`ALTER TABLE settings ADD COLUMN IF NOT EXISTS banner_end TEXT NOT NULL DEFAULT ''`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code TEXT NOT NULL DEFAULT ''`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_pkr INTEGER NOT NULL DEFAULT 0`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_screenshot TEXT NOT NULL DEFAULT ''`;

@@ -4,7 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { parseBody, requireAdmin, getSettings } from '@/lib/guard';
 import { jsonError, optString, bad } from '@/lib/validation';
 
-const FIELDS = ['site_name', 'whatsapp_number', 'jazzcash_number', 'easypaisa_number', 'support_text', 'sadapay_name', 'sadapay_number', 'telegram_link'] as const;
+const FIELDS = ['site_name', 'whatsapp_number', 'jazzcash_number', 'easypaisa_number', 'support_text', 'sadapay_name', 'sadapay_number', 'telegram_link', 'banner_on', 'banner_text', 'banner_end'] as const;
 
 export async function GET() {
   try {
@@ -22,7 +22,7 @@ export async function PUT(req: Request) {
     const updates: { col: string; val: string }[] = [];
     for (const f of FIELDS) {
       if (body[f] !== undefined) {
-        const max = f === 'support_text' ? 2000 : f === 'telegram_link' ? 300 : f === 'site_name' ? 120 : 40;
+        const max = f === 'support_text' ? 2000 : f === 'telegram_link' ? 300 : f === 'banner_text' ? 300 : f === 'site_name' ? 120 : 40;
         updates.push({ col: f, val: optString(body[f], f, max) });
       }
     }
