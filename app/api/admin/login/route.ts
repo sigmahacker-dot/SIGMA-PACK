@@ -1,7 +1,7 @@
 // POST /api/admin/login — admin sign-in (username OR email). Generic 401.
 import { cookies } from 'next/headers';
 import { db } from '@/lib/db';
-import { verifyPassword, signSession, sessionCookieOptions, SESSION_COOKIE } from '@/lib/auth';
+import { verifyPassword, signSession, sessionCookieOptions, SESSION_COOKIE, ADMIN_SESSION_MAX_AGE } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { parseBody } from '@/lib/guard';
 import { rateLimitDb } from '@/lib/ratelimit';
@@ -31,8 +31,8 @@ export async function POST(req: Request) {
       throw new ApiError(401, GENERIC);
     }
 
-    const token = await signSession({ sub: row.id, role: 'admin', name: row.username, sv: (row as { session_version?: number }).session_version ?? 1 });
-    cookies().set(SESSION_COOKIE, token, sessionCookieOptions());
+    const token = await signSession({ sub: row.id, role: 'admin', name: row.username, sv: (row as { session_version?: number }).session_version ?? 1 }, ADMIN_SESSION_MAX_AGE);
+    cookies().set(SESSION_COOKIE, token, sessionCookieOptions(ADMIN_SESSION_MAX_AGE));
     await logAudit('admin', row.id, 'admin_login', row.username);
 
     return Response.json({ user: { id: row.id, name: row.username, email: row.email, role: 'admin' }, token });
