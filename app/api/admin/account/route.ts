@@ -6,7 +6,7 @@ import { logAudit } from '@/lib/audit';
 import { parseBody, requireAdmin } from '@/lib/guard';
 import { jsonError, reqString, reqEmail, reqPassword, bad, ApiError } from '@/lib/validation';
 
-const USERNAME_RE = /^[a-zA-Z0-9_-]{3,30}$/;
+const USERNAME_RE = /^[a-zA-Z0-9_@.-]{3,30}$/;
 
 export async function PUT(req: Request) {
   try {
@@ -26,7 +26,7 @@ export async function PUT(req: Request) {
     const changes: string[] = [];
     if (body.username !== undefined) {
       const username = reqString(body.username, 'username', { min: 3, max: 30 });
-      if (!USERNAME_RE.test(username)) throw bad('username may only contain letters, numbers, _ and -.');
+      if (!USERNAME_RE.test(username)) throw bad('username may only contain letters, numbers, _, -, . and @.');
       const dup = await sql`SELECT id FROM admins WHERE username = ${username} AND id <> ${session.sub}`;
       if (dup.length > 0) throw new ApiError(409, 'That username is already taken.');
       await sql`UPDATE admins SET username = ${username} WHERE id = ${session.sub}`;
