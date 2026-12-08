@@ -14,7 +14,7 @@ import {
   clientIp,
 } from '@/lib/validation';
 
-const USERNAME_RE = /^[a-zA-Z0-9_-]{3,30}$/;
+const USERNAME_RE = /^[a-zA-Z0-9_@.-]{3,30}$/;
 
 export async function POST(req: Request) {
   try {
