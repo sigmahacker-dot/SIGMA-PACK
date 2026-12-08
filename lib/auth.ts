@@ -4,7 +4,8 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies, headers } from 'next/headers';
 
 export const SESSION_COOKIE = 'sigma_session';
-export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days (buyers)
+export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24; // 24 hours — admin sessions auto-expire after 24h
 
 export type Role = 'buyer' | 'admin';
 export interface SessionPayload {
@@ -33,14 +34,14 @@ export async function verifyPassword(password: string, h: string): Promise<boole
   return compare(password, h);
 }
 
-export async function signSession(p: SessionPayload): Promise<string> {
+export async function signSession(p: SessionPayload, maxAge: number = SESSION_MAX_AGE): Promise<string> {
   return new SignJWT({ role: p.role, name: p.name, sv: p.sv ?? 1 })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuer(TOKEN_ISSUER)
     .setAudience(TOKEN_AUDIENCE)
     .setSubject(p.sub)
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_MAX_AGE}s`)
+    .setExpirationTime(`${maxAge}s`)
     .sign(jwtSecret());
 }
 
@@ -100,12 +101,12 @@ export async function getSession(): Promise<SessionPayload | null> {
   return session;
 }
 
-export function sessionCookieOptions() {
+export function sessionCookieOptions(maxAge: number = SESSION_MAX_AGE) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax' as const,
     path: '/',
-    maxAge: SESSION_MAX_AGE,
+    maxAge,
   };
 }
